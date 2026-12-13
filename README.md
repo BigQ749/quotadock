@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/readme/hero.gif" width="100%" alt="QuotaDock：把 Codex、Grok、OpenCode 额度贴在桌面边缘，卡片可分可合。">
+  <img src="./assets/readme/hero.png" width="100%" alt="QuotaDock：Obsidian Glass 深空微光玻璃风桌面 AI 额度浮窗，支持 Antigravity、Codex、OpenCode Go、Grok、Muse、Claude 与自定义平台。">
 </p>
 
 # QuotaDock
@@ -10,20 +10,32 @@
 [![Windows](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D4)](docs/download.md)
 [![macOS](https://img.shields.io/badge/platform-macOS%2013%2B-111111)](docs/macos.md)
 
-一个安静、可组合的 AI 额度浮窗：Windows 版把 Codex、Grok、OpenCode Go、Grok Bot、Muse、Claude 和自定义平台放在桌面边缘；macOS 版使用原生菜单栏与浮动面板。各平台可以按需单独打开，也可以拖到一起成为一个真正可整体移动的融合窗口。
+一个安静、可组合的 **Obsidian Glass 深空微光玻璃风** AI 额度浮窗：Windows 版把 **Antigravity**（Gemini Models + Other Models 双分组 5h/周合一）、Codex、OpenCode Go、Grok、Grok Bot、Muse、Claude 和自定义平台放在桌面边缘；macOS 版使用原生菜单栏与浮动面板。各平台可以按需单独打开，也可以拖到一起成为一个真正可整体移动的融合窗口。
 
-QuotaDock is a local-first Windows quota dashboard and floating overlay for Codex, Grok, OpenCode Go, Grok Bot, Muse, Claude, and custom providers. It reads local quota snapshots, keeps provider cards independent or fused, and leaves downloads, updates, and credential handling under the user's control.
+QuotaDock is a local-first Obsidian Glass desktop quota dashboard and floating overlay for **Antigravity**, Codex, OpenCode Go, Grok, Grok Bot, Muse, Claude, and custom providers. It reads local quota snapshots, keeps provider cards independent or fused, displays live quota previews and local trend insights, and leaves downloads, updates, and credential handling under the user's control.
 
-![QuotaDock 管理中心](docs/images/quotadock-center.png)
+## 界面预览
+
+### 融合浮窗 · Obsidian Glass（支持 Antigravity 双分组卡）
+![QuotaDock 融合浮窗](docs/images/quotadock-floaters.png)
+
+### 管理中心（实时余量胶囊预览）与本地趋势预算提醒
+<table>
+  <tr>
+    <td width="52%" valign="top"><img src="docs/images/quotadock-center.png" alt="QuotaDock 管理中心" width="100%"></td>
+    <td width="48%" valign="top"><img src="docs/images/quotadock-insights.png" alt="本地趋势与预算提醒" width="100%"></td>
+  </tr>
+</table>
 
 ## 为什么是 QuotaDock
 
 | ✦ | 能力 | 体验 |
 |---|---|---|
-| 🧩 | 单卡片或融合窗口 | 每个平台可以单独移动；拖近后由一个宿主窗口承载多个卡片，避免“两个窗口假吸附”。 |
+| ✨ | Obsidian Glass 视觉语言 | 深空纵向微渐变、顶部 1px 玻璃高光、统一品牌 Squircle 图标底座、语义呼吸状态点与圆角胶囊渐变进度条。 |
+| 🧩 | 单卡片、双分组或融合窗口 | 支持 Antigravity（Gemini Models / Other Models 同卡双分组 5h + 周额度）；多卡拖近自动融合进单一宿主窗口。 |
+| 📊 | 管理中心实时余量 + 本地趋势 | 不开浮窗也能在管理中心直接看到实时余量胶囊与同步健康状态点；内置纯本地趋势曲线与可选预算阈值提醒。 |
 | 🫥 | 左、右、上藏边 | 自动藏边只作用于三个侧边；下边不触发藏边，露出的手柄长度固定。 |
 | 🖱️ | 真实拖拽与拆分 | 融合窗口可整体拖动；把某张卡片拖出窗口，才会拆成独立浮窗。 |
-| 🔄 | 运行状态同步 | 管理中心显示已打开、已最小化和未打开，并从宿主状态实时校正。 |
 | 🛡️ | 本地优先 | UI 只读本地 JSON；仓库不包含 Cookie、凭据、真实额度快照或个人路径。 |
 | ⬆️ | 用户控制更新 | 启动时检查公开更新清单；标题栏的 `↑ 检查更新` 可查看当前版本并手动检查，发现新版本后直接下载、校验、替换并重启。 |
 
@@ -61,11 +73,12 @@ macOS ZIP 解压后将 `QuotaDock.app` 拖到“应用程序”文件夹即可�
 
 ## 功能
 
-- 在一个 QuotaDock 管理中心中选择 Codex、Grok、OpenCode Go、Grok Bot、Muse、Claude 或自定义平台。
-- Codex/Grok/Grok Bot/Muse/Claude 可显示周额度；OpenCode Go 可显示 5 小时、周、月窗口；自定义平台最多 3 个窗口。Claude 目前为手动 JSON / 预览。
+- 在一个 Obsidian Glass 风格的管理中心中选择 **Antigravity**、Codex、OpenCode Go、Grok、Grok Bot、Muse、Claude 或自定义平台，并直接在卡片上预览当前实时剩余额度与同步状态点。
+- **Antigravity** 原生支持同卡双分组展示（`Gemini Models` + `Other Models`，各自含 5 小时与周额度 + 实时重置倒计时）；Codex 显示 5 小时 / 周窗口；OpenCode Go 显示 5 小时 / 周 / 月窗口；Grok / Grok Bot / Muse / Claude 支持周额度或钱包余额分离展示；自定义平台最多支持 6 个窗口（支持可选 `group` 分组）。
+- 内置纯本地历史趋势面积图与可选预算提醒（默认关闭，仅记录本地成功快照，不联网、不估算金额）。
 - 单独浮窗支持移动、最小化、关闭和左/右/上藏边。
 - 多个卡片拖近后合成一个宿主窗口；管理中心或浮窗右键都可以按平台关闭，关闭到最后一张时会留下独立卡片，不会误关整组。
-- 高 DPI 感知绘制，统一官方品牌标识，清晰的百分比与同步时间。
+- 高 DPI 感知绘制，统一 Obsidian Glass 品牌 Squircle 图标底座与圆角胶囊渐变进度条。
 - OpenCode Go 支持 Chrome 页面桥接；也可以一次配置后用后台同步脚本按约 60 秒更新。
 - 通过管理中心添加其他平台：平台名称、英文标识、本地 JSON 路径和可选品牌图标都可自定义。
 - macOS 预览版使用原生 SwiftUI 浮动面板，读取 `~/Library/Application Support/QuotaDock/providers.json`，不复用 Windows 的 PowerShell/WinForms 脚本。

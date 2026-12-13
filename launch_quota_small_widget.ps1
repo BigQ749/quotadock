@@ -229,6 +229,35 @@ elseif ($Provider -eq 'opencode') {
         }
     }
 }
+elseif ($Provider -eq 'antigravity') {
+    $monitorPath = Resolve-ConfiguredPath 'QUOTADOCK_ANTIGRAVITY_SYNC' 'antigravitySyncScript'
+    if ([string]::IsNullOrWhiteSpace($monitorPath)) {
+        $monitorPath = Join-Path $root 'adapters\antigravity\monitor.py'
+    }
+    $supportsOnce = $Once -and (Test-ScriptSupportsOnce $monitorPath '--sync-once')
+    $pythonCandidates = @(
+        (Resolve-ConfiguredPath 'QUOTADOCK_PYTHONW' 'pythonwPath'),
+        (Join-Path $env:LocalAppData 'Programs\Python\Python314\pythonw.exe'),
+        (Join-Path $env:LocalAppData 'Programs\Python\Python313\pythonw.exe'),
+        (Join-Path $env:LocalAppData 'Programs\Python\Python312\pythonw.exe')
+    )
+    $pythonw = $pythonCandidates | Where-Object { -not [string]::IsNullOrWhiteSpace($_) -and (Test-Path -LiteralPath $_) } | Select-Object -First 1
+    if ($null -eq $pythonw) {
+        $cmdPyw = Get-Command pythonw.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($null -ne $cmdPyw) { $pythonw = $cmdPyw.Source }
+    }
+    if ($null -ne $pythonw -and (Test-Path -LiteralPath $monitorPath)) {
+        if ($supportsOnce) {
+            Start-Process -FilePath $pythonw -WindowStyle Hidden -WorkingDirectory (Split-Path -Parent $monitorPath) -ArgumentList @($monitorPath, '--sync-once')
+        }
+        else {
+            $sync = Keep-One-QuotaDockSyncProcess '*adapters*antigravity*monitor.py*--sync-only*' $monitorPath 'pythonw.exe'
+            if ($null -eq $sync) {
+                Start-Process -FilePath $pythonw -WindowStyle Hidden -WorkingDirectory (Split-Path -Parent $monitorPath) -ArgumentList @($monitorPath, '--sync-only')
+            }
+        }
+    }
+}
 
 if (-not $SkipHost -and (Test-Path -LiteralPath $hostPath)) {
     Start-Process -FilePath $powershell7 -WindowStyle Hidden -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $hostPath, '-Provider', $Provider)
