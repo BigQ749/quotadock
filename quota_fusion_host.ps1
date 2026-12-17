@@ -44,6 +44,7 @@ Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 
 $baseDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+. (Join-Path $baseDir 'quota_data_contract.ps1')
 $script:IntegrationRoot = Split-Path -Parent $baseDir
 $pathResolverPath = Join-Path $baseDir 'quota_dock_paths.ps1'
 if (-not (Test-Path -LiteralPath $pathResolverPath -PathType Leaf)) {
@@ -59,22 +60,24 @@ $sourceConfigPath = Join-Path $appStateRoot 'quota_sources.json'
 $customConfigPath = Join-Path $appStateRoot 'custom_providers.json'
 $customDataRoot = Join-Path $appStateRoot 'custom-data'
 $script:BrandImagePaths = @{
-    codex    = Join-Path $baseDir 'assets\brand\chatgpt-mark.png'
-    grok     = Join-Path $baseDir 'assets\brand\grok-mark.png'
-    opencode = Join-Path $baseDir 'assets\brand\opencode-mark.png'
-    grokbot  = Join-Path $baseDir 'assets\brand\grokbot-mark.png'
-    muse     = Join-Path $baseDir 'assets\brand\muse-mark.png'
-    claude   = Join-Path $baseDir 'assets\brand\claude-mark.png'
+    codex       = Join-Path $baseDir 'assets\brand\chatgpt-mark.png'
+    grok        = Join-Path $baseDir 'assets\brand\grok-mark.png'
+    opencode    = Join-Path $baseDir 'assets\brand\opencode-mark.png'
+    grokbot     = Join-Path $baseDir 'assets\brand\grokbot-mark.png'
+    muse        = Join-Path $baseDir 'assets\brand\muse-mark.png'
+    claude      = Join-Path $baseDir 'assets\brand\claude-mark.png'
+    antigravity = Join-Path $baseDir 'assets\brand\antigravity-mark.png'
 }
 # The official artboards have different internal padding. These factors normalize
 # the visible mark height while keeping each logo's original proportions intact.
 $script:BrandRenderScales = @{
-    codex    = 0.90
-    grok     = 0.95
-    opencode = 1.10
-    grokbot  = 1.00
-    muse     = 1.00
-    claude   = 1.00
+    codex       = 0.90
+    grok        = 0.95
+    opencode    = 0.92
+    grokbot     = 0.92
+    muse        = 0.88
+    claude      = 0.96
+    antigravity = 0.94
 }
 $script:BrandImages = @{}
 $script:LastHostStateWriteAt = [datetime]::MinValue
@@ -228,6 +231,15 @@ $script:Profiles = @{
         DefaultY  = 420
         Kind      = 'meter'
     }
+    antigravity = @{
+        Title     = 'Antigravity'
+        Accent    = @(125, 168, 255)
+        Width     = 560
+        Height    = 446
+        DefaultX  = 592
+        DefaultY  = 170
+        Kind      = 'grouped'
+    }
 }
 
 function Read-QuotaDockSourceConfig {
@@ -300,12 +312,13 @@ function Get-QuotaDockDataFallback {
 }
 
 $script:DataDefaults = @{
-    codex    = Resolve-QuotaDockSourcePath 'codexPath' 'QUOTADOCK_CODEX_DATA' (Get-QuotaDockDataFallback 'codex.json' 'codex.quota.example.json')
-    grok     = Resolve-QuotaDockSourcePath 'grokPath' 'QUOTADOCK_GROK_DATA' (Get-QuotaDockDataFallback 'grok.json' 'grok.quota.example.json')
-    opencode = Resolve-QuotaDockSourcePath 'opencodePath' 'QUOTADOCK_OPENCODE_DATA' (Get-QuotaDockDataFallback 'opencode_go.json' 'opencode_go.quota.example.json')
-    grokbot  = Resolve-QuotaDockSourcePath 'grokbotPath' 'QUOTADOCK_GROKBOT_DATA' (Join-Path $customDataRoot 'grokbot.json')
-    muse     = Resolve-QuotaDockSourcePath 'musePath' 'QUOTADOCK_MUSE_DATA' (Join-Path $customDataRoot 'muse.json')
-    claude   = Resolve-QuotaDockSourcePath 'claudePath' 'QUOTADOCK_CLAUDE_DATA' (Join-Path $customDataRoot 'claude.json')
+    codex       = Resolve-QuotaDockSourcePath 'codexPath' 'QUOTADOCK_CODEX_DATA' (Get-QuotaDockDataFallback 'codex.json' 'codex.quota.example.json')
+    grok        = Resolve-QuotaDockSourcePath 'grokPath' 'QUOTADOCK_GROK_DATA' (Get-QuotaDockDataFallback 'grok.json' 'grok.quota.example.json')
+    opencode    = Resolve-QuotaDockSourcePath 'opencodePath' 'QUOTADOCK_OPENCODE_DATA' (Get-QuotaDockDataFallback 'opencode_go.json' 'opencode_go.quota.example.json')
+    grokbot     = Resolve-QuotaDockSourcePath 'grokbotPath' 'QUOTADOCK_GROKBOT_DATA' (Join-Path $customDataRoot 'grokbot.json')
+    muse        = Resolve-QuotaDockSourcePath 'musePath' 'QUOTADOCK_MUSE_DATA' (Join-Path $customDataRoot 'muse.json')
+    claude      = Resolve-QuotaDockSourcePath 'claudePath' 'QUOTADOCK_CLAUDE_DATA' (Join-Path $customDataRoot 'claude.json')
+    antigravity = Resolve-QuotaDockSourcePath 'antigravityPath' 'QUOTADOCK_ANTIGRAVITY_DATA' (Join-Path $customDataRoot 'antigravity.json')
 }
 
 function Test-ExplicitQuotaDataSource {
@@ -319,12 +332,13 @@ function Test-ExplicitQuotaDataSource {
 }
 
 $script:ExplicitDataSources = @{
-    codex    = Test-ExplicitQuotaDataSource 'codexPath' 'QUOTADOCK_CODEX_DATA'
-    grok     = Test-ExplicitQuotaDataSource 'grokPath' 'QUOTADOCK_GROK_DATA'
-    opencode = Test-ExplicitQuotaDataSource 'opencodePath' 'QUOTADOCK_OPENCODE_DATA'
-    grokbot  = Test-ExplicitQuotaDataSource 'grokbotPath' 'QUOTADOCK_GROKBOT_DATA'
-    muse     = Test-ExplicitQuotaDataSource 'musePath' 'QUOTADOCK_MUSE_DATA'
-    claude   = Test-ExplicitQuotaDataSource 'claudePath' 'QUOTADOCK_CLAUDE_DATA'
+    codex       = Test-ExplicitQuotaDataSource 'codexPath' 'QUOTADOCK_CODEX_DATA'
+    grok        = Test-ExplicitQuotaDataSource 'grokPath' 'QUOTADOCK_GROK_DATA'
+    opencode    = Test-ExplicitQuotaDataSource 'opencodePath' 'QUOTADOCK_OPENCODE_DATA'
+    grokbot     = Test-ExplicitQuotaDataSource 'grokbotPath' 'QUOTADOCK_GROKBOT_DATA'
+    muse        = Test-ExplicitQuotaDataSource 'musePath' 'QUOTADOCK_MUSE_DATA'
+    claude      = Test-ExplicitQuotaDataSource 'claudePath' 'QUOTADOCK_CLAUDE_DATA'
+    antigravity = Test-ExplicitQuotaDataSource 'antigravityPath' 'QUOTADOCK_ANTIGRAVITY_DATA'
 }
 
 function Get-ActiveQuotaDataPath {
@@ -342,7 +356,7 @@ function Get-ActiveQuotaDataPath {
         'claude' { $null }
         default { $null }
     }
-    if (@('grokbot', 'muse', 'claude') -contains $Provider) {
+    if (@('grokbot', 'muse', 'claude', 'antigravity') -contains $Provider) {
         $meterPath = Join-Path $customDataRoot ($Provider + '.json')
         if (Test-Path -LiteralPath $meterPath -PathType Leaf) {
             return $meterPath
@@ -448,7 +462,7 @@ function Import-CustomProviders {
             if ([string]::IsNullOrWhiteSpace($id) -or
                 $id -notmatch '^[a-z0-9][a-z0-9_-]{1,31}$' -or
                 [string]::IsNullOrWhiteSpace($title) -or
-                @('codex', 'grok', 'opencode', 'grokbot', 'muse', 'claude') -contains $id) {
+                @('codex', 'grok', 'opencode', 'grokbot', 'muse', 'claude', 'antigravity') -contains $id) {
                 continue
             }
             $dataPath = [Environment]::ExpandEnvironmentVariables([string](Get-JsonValue $entry 'dataPath')).Trim()
@@ -499,15 +513,27 @@ function Import-CustomProviders {
 
 Import-CustomProviders
 
+$script:QuotaSnapshotCache = @{}
 function Read-QuotaData {
     param([string]$Path)
     if ([string]::IsNullOrWhiteSpace($Path) -or -not (Test-Path -LiteralPath $Path -PathType Leaf)) {
         return $null
     }
     try {
-        return Get-Content -LiteralPath $Path -Raw -Encoding UTF8 | ConvertFrom-Json
+        $data = Get-Content -LiteralPath $Path -Raw -Encoding UTF8 | ConvertFrom-Json
+        $script:QuotaSnapshotCache[$Path] = $data
+        return $data
     }
     catch {
+        if ($script:QuotaSnapshotCache.ContainsKey($Path)) {
+            # Mark a memory copy as failed without rewriting the provider's file.
+            $cached = $script:QuotaSnapshotCache[$Path] | ConvertTo-Json -Depth 20 | ConvertFrom-Json
+            $metadata = Get-JsonValue $cached 'source'
+            if ($null -eq $metadata -or $metadata -is [string]) { $metadata = $cached }
+            $metadata | Add-Member -NotePropertyName syncStatus -NotePropertyValue 'error' -Force
+            $metadata | Add-Member -NotePropertyName lastError -NotePropertyValue '本地 JSON 格式错误' -Force
+            return $cached
+        }
         return $null
     }
 }
@@ -655,12 +681,13 @@ function Get-SyncStatusText {
 }
 
 function New-Row {
-    param([string]$Label, [string]$Remaining, [string]$ResetText)
+    param([string]$Label, [string]$Remaining, [string]$ResetText, [string]$Group = '')
     return [pscustomobject]@{
-        Label          = $Label
-        Remaining      = $Remaining
-        ResetText      = $ResetText
+        Label           = $Label
+        Remaining       = $Remaining
+        ResetText       = $ResetText
         RemainingNumber = Get-PercentNumber ($Remaining -replace '%', '')
+        Group           = $Group
     }
 }
 
@@ -681,10 +708,11 @@ function Get-WindowsProviderModel {
         $Profile
     )
     $rows = New-Object System.Collections.ArrayList
-    # Meter cards usually carry one weekly window; custom cards may carry up to three.
-    $maxRows = if ($Profile.Kind -eq 'custom') { 3 } else { 1 }
+    # Meter cards usually carry one weekly window; custom/grouped cards may carry up to six.
+    $maxRows = if ($Profile.Kind -in @('custom', 'grouped')) { 6 } else { 1 }
     $customWindows = @(Get-JsonValue $Data 'windows') | Select-Object -First $maxRows
     foreach ($window in @($customWindows)) {
+        $group = ([string](Get-JsonValue $window 'group')).Trim()
         $label = [string](Get-JsonValue $window 'label')
         if ([string]::IsNullOrWhiteSpace($label)) {
             $label = [string](Get-JsonValue $window 'title') -replace '额度$', ''
@@ -692,20 +720,26 @@ function Get-WindowsProviderModel {
         if ([string]::IsNullOrWhiteSpace($label)) {
             $label = '额度'
         }
-        $percent = Get-JsonValue $window 'remainingPercent'
-        if ($null -eq $percent) {
-            $percent = Get-JsonValue $window 'percent'
+        $windowValue = Get-QuotaWindowValue $window
+        $percent = $windowValue.RemainingPercent
+        if ($windowValue.Kind -eq 'balance') { $label = '余额' }
+        $resetAt = Get-JsonValue $window 'resetAt'
+        if ($null -ne (Convert-ToDateTimeOffset $resetAt)) {
+            $resetText = if ($Profile.Kind -eq 'grouped') { Format-OpenCodeResetText $window } else { Format-ResetText $resetAt }
         }
-        $resetText = [string](Get-JsonValue $window 'resetText')
-        if ([string]::IsNullOrWhiteSpace($resetText)) {
-            $resetAt = Get-JsonValue $window 'resetAt'
-            $resetText = if ($null -ne $resetAt) { Format-ResetText $resetAt } else { '重置时间未知' }
+        else {
+            $resetText = [string](Get-JsonValue $window 'resetText')
         }
+        if ([string]::IsNullOrWhiteSpace($resetText)) { $resetText = '重置时间未知' }
         if ($null -eq (Get-PercentNumber $percent) -and
+            $windowValue.Kind -ne 'balance' -and
             ($resetText -eq '重置时间未知' -or [string]::IsNullOrWhiteSpace($resetText))) {
             $resetText = '等待同步'
         }
-        [void]$rows.Add((New-Row $label (Format-Percent $percent) $resetText))
+        if ($windowValue.Kind -eq 'balance') { $resetText = '余额无固定重置' }
+        $row = New-Row $label $windowValue.Text $resetText $group
+        $row.RemainingNumber = $percent
+        [void]$rows.Add($row)
     }
     if ($rows.Count -eq 0) {
         [void]$rows.Add((New-Row '额度' '--' '等待同步'))
@@ -738,12 +772,23 @@ function Get-WindowsProviderModel {
         $badge = '过期'
         $cta = $null
     }
+    $summary = Get-QuotaSnapshotSummary $Data $Provider
+    $status = $summary.Status + ' · ' + $summary.SuccessText
+    $rawBadge = ([string](Get-JsonValue $Data 'badge')).Trim()
+    $badge = if ($Profile.Kind -eq 'grouped' -and -not [string]::IsNullOrWhiteSpace($rawBadge) -and -not $summary.Failed -and -not $summary.Stale) {
+        $rawBadge
+    }
+    else {
+        $summary.Source
+    }
+    if ($summary.Failed -or $summary.Stale) { $badge += ' · 缓存' }
     return [pscustomobject]@{
         Title  = if ([string]::IsNullOrWhiteSpace([string](Get-JsonValue $Data 'title'))) { $Profile.Title } else { [string](Get-JsonValue $Data 'title') }
         Badge  = $badge
         Status = $status
         Rows   = @($rows.ToArray())
-        Error  = ($rows.Count -eq 0)
+        Error  = $summary.Failed
+        Stale  = $summary.Stale
         Cta    = $cta
     }
 }
@@ -753,6 +798,7 @@ function Get-AdapterDocsPath {
     switch ($Provider) {
         'grokbot' { return 'adapters\grokbot\README.md' }
         'muse' { return 'adapters\muse\README.md' }
+        'antigravity' { return 'adapters\antigravity\README.md' }
         'claude' { return 'docs\providers-grokbot-muse-claude.md' }
         default { return 'docs\provider-adapter.md' }
     }
@@ -781,7 +827,7 @@ function Get-UiModel {
             $status = '等待手动写入 JSON · 点此查看说明'
             $cta = 'OpenAdapterDocs'
         }
-        elseif (@('grokbot', 'muse') -contains $Provider) {
+        elseif (@('grokbot', 'muse', 'antigravity') -contains $Provider) {
             $badge = '待接同步器'
             $status = '等待同步 · 点此查看适配器说明'
             $cta = 'OpenAdapterDocs'
@@ -797,7 +843,7 @@ function Get-UiModel {
     }
 
     $profile = $script:Profiles[$Provider]
-    if ($null -ne $profile -and ($profile.Kind -eq 'custom' -or $profile.Kind -eq 'meter')) {
+    if ($null -ne $profile -and ($profile.Kind -in @('custom', 'meter', 'grouped'))) {
         return Get-WindowsProviderModel -Provider $Provider -Data $data -Profile $profile
     }
 
@@ -1201,6 +1247,147 @@ function Get-BrandImage {
     }
 }
 
+function New-GlassRectPath {
+    param([float]$X, [float]$Y, [float]$W, [float]$H, [float]$R)
+    $path = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $rad = [Math]::Min($R, [Math]::Min($W / 2.0, $H / 2.0))
+    if ($rad -le 0.5) {
+        [void]$path.AddRectangle((New-Object System.Drawing.RectangleF($X, $Y, $W, $H)))
+        return $path
+    }
+    $d = $rad * 2.0
+    [void]$path.AddArc($X, $Y, $d, $d, 180, 90)
+    [void]$path.AddArc($X + $W - $d, $Y, $d, $d, 270, 90)
+    [void]$path.AddArc($X + $W - $d, $Y + $H - $d, $d, $d, 0, 90)
+    [void]$path.AddArc($X, $Y + $H - $d, $d, $d, 90, 90)
+    $path.CloseFigure()
+    return $path
+}
+
+function Get-QuotaBarColors {
+    param($Percent)
+    $number = Get-PercentNumber $Percent
+    if ($null -eq $number) {
+        return @(
+            [System.Drawing.Color]::FromArgb(148, 163, 184),
+            [System.Drawing.Color]::FromArgb(203, 213, 225)
+        )
+    }
+    if ($number -le 10) {
+        return @(
+            [System.Drawing.Color]::FromArgb(244, 63, 94),
+            [System.Drawing.Color]::FromArgb(253, 164, 175)
+        )
+    }
+    if ($number -le 30) {
+        return @(
+            [System.Drawing.Color]::FromArgb(245, 158, 11),
+            [System.Drawing.Color]::FromArgb(253, 230, 138)
+        )
+    }
+    return @(
+        [System.Drawing.Color]::FromArgb(16, 185, 129),
+        [System.Drawing.Color]::FromArgb(110, 231, 183)
+    )
+}
+
+function Draw-CapsuleProgressBar {
+    param(
+        $Graphics,
+        [float]$X,
+        [float]$Y,
+        [float]$Width,
+        [float]$Height,
+        $Percent
+    )
+    $radius = $Height / 2.0
+    $trackPath = New-GlassRectPath $X $Y $Width $Height $radius
+    $trackBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(180, 24, 33, 50))
+    $trackPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(26, 255, 255, 255), 1.0)
+    $Graphics.FillPath($trackBrush, $trackPath)
+    $Graphics.DrawPath($trackPen, $trackPath)
+    $trackBrush.Dispose()
+    $trackPen.Dispose()
+    $trackPath.Dispose()
+
+    $number = Get-PercentNumber $Percent
+    if ($null -ne $number -and $number -gt 0) {
+        $fillW = [Math]::Max($Height, [single]($Width * $number / 100.0))
+        $fillW = [Math]::Min($Width, $fillW)
+        $colors = Get-QuotaBarColors $number
+        $fillPath = New-GlassRectPath $X $Y $fillW $Height $radius
+        $rect = New-Object System.Drawing.RectangleF($X, $Y, [Math]::Max(2.0, $fillW), $Height)
+        $fillBrush = New-Object System.Drawing.Drawing2D.LinearGradientBrush(
+            $rect,
+            $colors[0],
+            $colors[1],
+            [System.Drawing.Drawing2D.LinearGradientMode]::Horizontal
+        )
+        $Graphics.FillPath($fillBrush, $fillPath)
+        $fillBrush.Dispose()
+        $fillPath.Dispose()
+    }
+}
+
+function Draw-GlassControlBtn {
+    param(
+        $Graphics,
+        [float]$X,
+        [float]$Y,
+        [float]$W,
+        [float]$H,
+        [string]$Glyph,
+        $Font,
+        [bool]$IsClose = $false
+    )
+    $btnPath = New-GlassRectPath $X $Y $W $H 8
+    $bgBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(24, 255, 255, 255))
+    $borderPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(30, 255, 255, 255), 1.0)
+    $Graphics.FillPath($bgBrush, $btnPath)
+    $Graphics.DrawPath($borderPen, $btnPath)
+    $bgBrush.Dispose()
+    $borderPen.Dispose()
+    $btnPath.Dispose()
+    $glyphColor = if ($IsClose) { [System.Drawing.Color]::FromArgb(215, 224, 236) } else { [System.Drawing.Color]::FromArgb(196, 208, 224) }
+    Draw-Text $Graphics $Glyph $X ($Y - 1) $W $H $Font $glyphColor ([System.Drawing.StringAlignment]::Center)
+}
+
+function Draw-StatusPill {
+    param(
+        $Graphics,
+        [float]$X,
+        [float]$Y,
+        [float]$MaxWidth,
+        [string]$Text,
+        $Font,
+        [System.Drawing.Color]$DotColor,
+        [System.Drawing.Color]$TextColor
+    )
+    if ([string]::IsNullOrWhiteSpace($Text)) {
+        return
+    }
+    $measured = $Graphics.MeasureString($Text, $Font)
+    $pillW = [Math]::Min($MaxWidth, [Math]::Max(72.0, [single]($measured.Width + 28.0)))
+    $pillH = 24.0
+    $pillPath = New-GlassRectPath $X $Y $pillW $pillH 12.0
+    $bgBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(24, 255, 255, 255))
+    $borderPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(32, 255, 255, 255), 1.0)
+    $Graphics.FillPath($bgBrush, $pillPath)
+    $Graphics.DrawPath($borderPen, $pillPath)
+    $bgBrush.Dispose()
+    $borderPen.Dispose()
+    $pillPath.Dispose()
+
+    $glowBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(65, $DotColor.R, $DotColor.G, $DotColor.B))
+    $Graphics.FillEllipse($glowBrush, ($X + 7.5), ($Y + 6.5), 11.0, 11.0)
+    $glowBrush.Dispose()
+    $dotBrush = New-Object System.Drawing.SolidBrush($DotColor)
+    $Graphics.FillEllipse($dotBrush, ($X + 9.5), ($Y + 8.5), 7.0, 7.0)
+    $dotBrush.Dispose()
+
+    Draw-Text $Graphics $Text ($X + 20.0) $Y ($pillW - 24.0) $pillH $Font $TextColor
+}
+
 function Draw-BrandMark {
     param(
         $Graphics,
@@ -1210,22 +1397,47 @@ function Draw-BrandMark {
         [float]$Size,
         $Accent
     )
+    # Unified Obsidian Glass Squircle Icon Tile
+    $tilePath = New-GlassRectPath $X $Y $Size $Size ([Math]::Max(8.0, $Size * 0.27))
+    $tileRect = New-Object System.Drawing.RectangleF($X, $Y, $Size, $Size)
+    $tileBrush = New-Object System.Drawing.Drawing2D.LinearGradientBrush(
+        $tileRect,
+        [System.Drawing.Color]::FromArgb(240, 30, 40, 58),
+        [System.Drawing.Color]::FromArgb(245, 18, 24, 38),
+        [System.Drawing.Drawing2D.LinearGradientMode]::Vertical
+    )
+    $tintBrush = New-Object System.Drawing.SolidBrush((Get-AccentColor $Accent 28))
+    $tilePen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(52, 255, 255, 255), 1.0)
+    $Graphics.FillPath($tileBrush, $tilePath)
+    $Graphics.FillPath($tintBrush, $tilePath)
+    $Graphics.DrawPath($tilePen, $tilePath)
+    $tileBrush.Dispose()
+    $tintBrush.Dispose()
+    $tilePen.Dispose()
+    $tilePath.Dispose()
 
     $image = Get-BrandImage $Provider
     if ($null -eq $image) {
+        $fallbackFont = New-HostFont 'Segoe UI Semibold' ([single]($Size * 0.45)) ([System.Drawing.FontStyle]::Bold)
+        $initial = if ([string]::IsNullOrWhiteSpace($Provider)) { 'Q' } else { $Provider.Substring(0, 1).ToUpperInvariant() }
+        Draw-Text $Graphics $initial $X $Y $Size $Size $fallbackFont (Get-AccentColor $Accent 240) ([System.Drawing.StringAlignment]::Center)
+        $fallbackFont.Dispose()
         return
     }
     $providerKey = ([string]$Provider).ToLowerInvariant()
-    $scale = if ($script:BrandRenderScales.ContainsKey($providerKey)) { [single]$script:BrandRenderScales[$providerKey] } else { [single]1.0 }
-    $renderSize = [single]($Size * $scale)
-    $renderX = [single]($X + (($Size - $renderSize) / 2))
-    $renderY = [single]($Y + (($Size - $renderSize) / 2))
+    $scale = if ($script:BrandRenderScales.ContainsKey($providerKey)) { [single]$script:BrandRenderScales[$providerKey] } else { [single]0.92 }
+    $innerSize = [single]($Size * 0.72 * $scale)
+    $renderX = [single]($X + (($Size - $innerSize) / 2.0))
+    $renderY = [single]($Y + (($Size - $innerSize) / 2.0))
     $state = $Graphics.Save()
     try {
+        $clipPath = New-GlassRectPath ($X + 2.0) ($Y + 2.0) ($Size - 4.0) ($Size - 4.0) ([Math]::Max(6.0, ($Size - 4.0) * 0.24))
+        $Graphics.SetClip($clipPath)
+        $clipPath.Dispose()
         $Graphics.CompositingQuality = [System.Drawing.Drawing2D.CompositingQuality]::HighQuality
         $Graphics.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
         $Graphics.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
-        $Graphics.DrawImage($image, $renderX, $renderY, $renderSize, $renderSize)
+        $Graphics.DrawImage($image, $renderX, $renderY, $innerSize, $innerSize)
     }
     finally {
         $Graphics.Restore($state)
@@ -1247,43 +1459,86 @@ function Draw-Card {
         [bool]$Fused
     )
     $accent = $Card.Accent
-    # v2 uses clean rounded tiles. Connector parameters are kept for compatibility
-    # with the layout records, but the visual surface no longer has tabs/notches.
-    $path = New-PanelPath $W $H 20 @()
     $active = $false
     $owner = $Card.Window
     if ($null -ne $owner -and $script:DragState.ContainsKey($owner)) {
         $drag = $script:DragState[$owner]
         $active = ($null -ne $drag -and $drag.Mode -eq 'Reorder' -and $drag.Card -eq $Card)
     }
-    $surfaceAlpha = if ($active) { 248 } else { 236 }
-    $surfaceBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb($surfaceAlpha, 22, 28, 40))
-    $borderWidth = if ($active) { 1.8 } else { 1.0 }
-    $borderAlpha = if ($active) { 230 } else { 170 }
-    $borderPen = New-Object System.Drawing.Pen((Get-AccentColor $accent $borderAlpha), $borderWidth)
-    $Graphics.TranslateTransform($X, $Y)
-    $Graphics.FillPath($surfaceBrush, $path)
-    $Graphics.DrawPath($borderPen, $path)
-    $Graphics.ResetTransform()
+
+    # Obsidian Glass surface: deep vertical gradient + ambient brand glow + 1px top specular highlight
+    $cardPath = New-GlassRectPath $X $Y $W $H 20.0
+    $cardRect = New-Object System.Drawing.RectangleF($X, $Y, $W, $H)
+    $topAlpha = if ($active) { 252 } else { 246 }
+    $botAlpha = if ($active) { 254 } else { 250 }
+    $surfaceBrush = New-Object System.Drawing.Drawing2D.LinearGradientBrush(
+        $cardRect,
+        [System.Drawing.Color]::FromArgb($topAlpha, 22, 30, 46),
+        [System.Drawing.Color]::FromArgb($botAlpha, 12, 17, 28),
+        [System.Drawing.Drawing2D.LinearGradientMode]::Vertical
+    )
+    $Graphics.FillPath($surfaceBrush, $cardPath)
     $surfaceBrush.Dispose()
+
+    $glowState = $Graphics.Save()
+    try {
+        $Graphics.SetClip($cardPath)
+        $glowPath = New-Object System.Drawing.Drawing2D.GraphicsPath
+        [void]$glowPath.AddEllipse(($X - 90), ($Y - 110), 320, 260)
+        $glowBrush = New-Object System.Drawing.Drawing2D.PathGradientBrush($glowPath)
+        $glowAlpha = if ($active) { 58 } else { 36 }
+        $glowBrush.CenterColor = Get-AccentColor $accent $glowAlpha
+        $glowBrush.SurroundColors = @([System.Drawing.Color]::FromArgb(0, $accent[0], $accent[1], $accent[2]))
+        $Graphics.FillPath($glowBrush, $glowPath)
+        $glowBrush.Dispose()
+        $glowPath.Dispose()
+
+        # Subtle top specular glass sheen
+        $specRect = New-Object System.Drawing.RectangleF(($X + 18), ($Y + 1), ($W - 36), 2)
+        $specBrush = New-Object System.Drawing.Drawing2D.LinearGradientBrush(
+            $specRect,
+            [System.Drawing.Color]::FromArgb(0, 255, 255, 255),
+            [System.Drawing.Color]::FromArgb(0, 255, 255, 255),
+            [System.Drawing.Drawing2D.LinearGradientMode]::Horizontal
+        )
+        $blend = New-Object System.Drawing.Drawing2D.ColorBlend
+        $blend.Colors = @(
+            [System.Drawing.Color]::FromArgb(0, 255, 255, 255),
+            [System.Drawing.Color]::FromArgb(72, 255, 255, 255),
+            [System.Drawing.Color]::FromArgb(0, 255, 255, 255)
+        )
+        $blend.Positions = @(0.0, 0.5, 1.0)
+        $specBrush.InterpolationColors = $blend
+        $Graphics.FillRectangle($specBrush, ($X + 18), ($Y + 1), ($W - 36), 1)
+        $specBrush.Dispose()
+    }
+    finally {
+        $Graphics.Restore($glowState)
+    }
+
+    $borderPen = if ($active) {
+        New-Object System.Drawing.Pen((Get-AccentColor $accent 215), 1.6)
+    }
+    else {
+        New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(52, 255, 255, 255), 1.0)
+    }
+    $Graphics.DrawPath($borderPen, $cardPath)
     $borderPen.Dispose()
-    $path.Dispose()
+    $cardPath.Dispose()
 
-    $fontTitle = New-HostFont 'Segoe UI Semibold' 30 ([System.Drawing.FontStyle]::Bold)
-    $fontBody = New-HostFont 'Microsoft YaHei UI' 26
-    $fontRowValue = New-HostFont 'Segoe UI Semibold' 28 ([System.Drawing.FontStyle]::Bold)
-    # Keep the percentage visually large, but reserve enough horizontal room
-    # for the percent glyph itself instead of clipping it at the old 108px box.
-    $fontValue = New-HostFont 'Segoe UI Semibold' 54 ([System.Drawing.FontStyle]::Bold)
-    $fontMeta = New-HostFont 'Microsoft YaHei UI' 24
-    $fontReset = New-HostFont 'Microsoft YaHei UI' 20
-    $fontButton = New-HostFont 'Segoe UI' 26
+    $fontTitle = New-HostFont 'Segoe UI Semibold' 26 ([System.Drawing.FontStyle]::Bold)
+    $fontBody = New-HostFont 'Microsoft YaHei UI' 22
+    $fontRowValue = New-HostFont 'Segoe UI Semibold' 26 ([System.Drawing.FontStyle]::Bold)
+    $fontValue = New-HostFont 'Segoe UI Semibold' 46 ([System.Drawing.FontStyle]::Bold)
+    $fontBadge = New-HostFont 'Microsoft YaHei UI' 16
+    $fontMeta = New-HostFont 'Microsoft YaHei UI' 18
+    $fontReset = New-HostFont 'Microsoft YaHei UI' 18
+    $fontButton = New-HostFont 'Segoe UI' 20
 
-    $titleColor = [System.Drawing.Color]::FromArgb(248, 250, 255)
-    $muted = [System.Drawing.Color]::FromArgb(157, 171, 190)
-    $soft = [System.Drawing.Color]::FromArgb(211, 220, 232)
-    $buttonColor = [System.Drawing.Color]::FromArgb(197, 208, 222)
-    $statusColor = if ($Card.Model.Error) { [System.Drawing.Color]::FromArgb(255, 145, 150) } else { $muted }
+    $titleColor = [System.Drawing.Color]::FromArgb(248, 250, 252)
+    $muted = [System.Drawing.Color]::FromArgb(148, 163, 184)
+    $soft = [System.Drawing.Color]::FromArgb(214, 224, 238)
+    $statusColor = if ($Card.Model.Error) { [System.Drawing.Color]::FromArgb(251, 113, 133) } else { $muted }
 
     $model = $Card.Model
     if ($null -eq $model) {
@@ -1291,58 +1546,135 @@ function Draw-Card {
         $Card.Model = $model
     }
 
-    Draw-BrandMark $Graphics $Card.Provider ($X + 16) ($Y + 10) 34 $accent
-    Draw-Text $Graphics (Get-SafeText $model.Title 16) ($X + 62) ($Y + 7) ($W - 176) 42 $fontTitle $titleColor
-    if ($Fused) {
-        # A fused card is split by dragging it outside the host window.
-        # Keep only the close affordance in the card header.
-        Draw-Text $Graphics '×' ($X + $W - 42) ($Y + 8) 32 36 $fontButton $buttonColor ([System.Drawing.StringAlignment]::Center)
+    $isStale = [bool](Get-JsonValue $model 'Stale')
+    $badgeText = [string]$model.Badge
+    if (-not $isStale -and ($badgeText -match '缓存|过期|快照')) { $isStale = $true }
+    $pillDotColor = if ($model.Error) {
+        [System.Drawing.Color]::FromArgb(251, 113, 133)
+    }
+    elseif ($isStale) {
+        [System.Drawing.Color]::FromArgb(251, 191, 36)
+    }
+    elseif ($badgeText -match '手动|自定义') {
+        [System.Drawing.Color]::FromArgb(125, 211, 252)
     }
     else {
-        Draw-Text $Graphics '–' ($X + $W - 82) ($Y + 8) 32 36 $fontButton $buttonColor ([System.Drawing.StringAlignment]::Center)
-        Draw-Text $Graphics '×' ($X + $W - 42) ($Y + 8) 32 36 $fontButton $buttonColor ([System.Drawing.StringAlignment]::Center)
+        [System.Drawing.Color]::FromArgb(52, 211, 153)
     }
 
-    Draw-Text $Graphics (Get-SafeText $model.Badge 16) ($X + 16) ($Y + 54) ($W - 32) 28 $fontMeta $muted
+    Draw-BrandMark $Graphics $Card.Provider ($X + 18) ($Y + 14) 44 $accent
+    Draw-Text $Graphics (Get-SafeText $model.Title 18) ($X + 72) ($Y + 11) ($W - 170) 32 $fontTitle $titleColor
+    Draw-StatusPill $Graphics ($X + 72) ($Y + 46) ($W - 170) (Get-SafeText $badgeText 24) $fontBadge $pillDotColor ([System.Drawing.Color]::FromArgb(203, 213, 225))
+
+    if ($Fused) {
+        Draw-GlassControlBtn $Graphics ($X + $W - 42) ($Y + 14) 28 28 '×' $fontButton $true
+    }
+    else {
+        Draw-GlassControlBtn $Graphics ($X + $W - 78) ($Y + 14) 28 28 '–' $fontButton $false
+        Draw-GlassControlBtn $Graphics ($X + $W - 42) ($Y + 14) 28 28 '×' $fontButton $true
+    }
 
     $rows = @($model.Rows)
-    $isMultiRow = ($Card.Provider -in @('codex', 'opencode') -or ($Card.Profile.Kind -eq 'custom' -and @($model.Rows).Count -gt 1))
-    if ($isMultiRow) {
-        $rowY = $Y + 94
-        foreach ($row in $rows) {
-            Draw-Text $Graphics (Get-SafeText $row.Label 12) ($X + 16) $rowY 120 42 $fontBody $soft
-            Draw-Text $Graphics $row.Remaining ($X + 140) ($rowY - 2) 110 44 $fontRowValue (Get-RemainingColor $row.RemainingNumber) ([System.Drawing.StringAlignment]::Far)
-            Draw-Text $Graphics (Get-SafeText $row.ResetText 16) ($X + 264) ($rowY + 1) ($W - 280) 38 $fontReset $muted ([System.Drawing.StringAlignment]::Far)
-            $rowY += 60
+    $hasGroups = (@($rows | Where-Object { -not [string]::IsNullOrWhiteSpace([string]$_.Group) }).Count -gt 0)
+    $isMultiRow = ($Card.Provider -in @('codex', 'opencode') -or ($Card.Profile.Kind -in @('custom', 'grouped') -and @($model.Rows).Count -gt 1))
+
+    if ($hasGroups) {
+        $fontGroup = New-HostFont 'Segoe UI Semibold' 18 ([System.Drawing.FontStyle]::Bold)
+        $fontGroupBody = New-HostFont 'Microsoft YaHei UI' 21
+        $groupAccentColor = Get-AccentColor $accent 240
+        $pillBrush = New-Object System.Drawing.SolidBrush($groupAccentColor)
+        $subBgBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(16, 255, 255, 255))
+        $subBorderPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(26, 255, 255, 255), 1.0)
+        try {
+            # Partition rows by group while preserving order
+            $groupedList = New-Object System.Collections.ArrayList
+            foreach ($row in $rows) {
+                $gName = [string]$row.Group
+                if ($groupedList.Count -eq 0 -or $groupedList[$groupedList.Count - 1].Name -ne $gName) {
+                    $bucket = New-Object System.Collections.ArrayList
+                    [void]$bucket.Add($row)
+                    [void]$groupedList.Add([pscustomobject]@{ Name = $gName; Items = $bucket })
+                }
+                else {
+                    [void]$groupedList[$groupedList.Count - 1].Items.Add($row)
+                }
+            }
+            $curY = $Y + 84
+            foreach ($grp in $groupedList) {
+                $itemCount = $grp.Items.Count
+                $panelH = 38 + ($itemCount * 52) + 8
+                $subPath = New-GlassRectPath ($X + 16) $curY ($W - 32) $panelH 14.0
+                $Graphics.FillPath($subBgBrush, $subPath)
+                $Graphics.DrawPath($subBorderPen, $subPath)
+                $subPath.Dispose()
+
+                if (-not [string]::IsNullOrWhiteSpace($grp.Name)) {
+                    $accentPill = New-GlassRectPath ($X + 28) ($curY + 12) 4 14 2
+                    $Graphics.FillPath($pillBrush, $accentPill)
+                    $accentPill.Dispose()
+                    Draw-Text $Graphics (Get-SafeText $grp.Name 24) ($X + 38) ($curY + 8) ($W - 64) 24 $fontGroup $groupAccentColor
+                }
+                $rowY = $curY + 38
+                foreach ($row in $grp.Items) {
+                    Draw-Text $Graphics (Get-SafeText $row.Label 12) ($X + 28) $rowY 114 30 $fontGroupBody $soft
+                    Draw-Text $Graphics $row.Remaining ($X + 144) ($rowY - 2) 100 32 $fontRowValue (Get-RemainingColor $row.RemainingNumber) ([System.Drawing.StringAlignment]::Far)
+                    Draw-Text $Graphics (Get-SafeText $row.ResetText 20) ($X + 254) ($rowY + 1) ($W - 282) 28 $fontReset $muted ([System.Drawing.StringAlignment]::Far)
+                    Draw-CapsuleProgressBar $Graphics ($X + 28) ($rowY + 34) ($W - 56) 6 $row.RemainingNumber
+                    $rowY += 52
+                }
+                $curY += $panelH + 12
+            }
         }
-        $statusY = $Y + $H - 46
+        finally {
+            $fontGroup.Dispose()
+            $fontGroupBody.Dispose()
+            $pillBrush.Dispose()
+            $subBgBrush.Dispose()
+            $subBorderPen.Dispose()
+        }
+    }
+    elseif ($isMultiRow) {
+        $rowY = $Y + 88
+        $rowStep = if ($rows.Count -ge 3) { 64 } else { 70 }
+        foreach ($row in $rows) {
+            Draw-Text $Graphics (Get-SafeText $row.Label 12) ($X + 18) $rowY 132 32 $fontBody $soft
+            Draw-Text $Graphics $row.Remaining ($X + 150) ($rowY - 2) 104 34 $fontRowValue (Get-RemainingColor $row.RemainingNumber) ([System.Drawing.StringAlignment]::Far)
+            Draw-Text $Graphics (Get-SafeText $row.ResetText 18) ($X + 264) ($rowY + 1) ($W - 282) 30 $fontReset $muted ([System.Drawing.StringAlignment]::Far)
+            Draw-CapsuleProgressBar $Graphics ($X + 18) ($rowY + 38) ($W - 36) 7 $row.RemainingNumber
+            $rowY += $rowStep
+        }
     }
     else {
         $row = if ($rows.Count -gt 0) { $rows[0] } else { New-Row '周额度' '--' '读取中' }
-        Draw-Text $Graphics $row.Label ($X + 16) ($Y + 86) 84 36 $fontBody $soft
-        Draw-Text $Graphics $row.Remaining ($X + 100) ($Y + 66) 160 72 $fontValue (Get-RemainingColor $row.RemainingNumber)
-        Draw-Text $Graphics (Get-SafeText $row.ResetText 15) ($X + 270) ($Y + 86) ($W - 286) 36 $fontReset $muted ([System.Drawing.StringAlignment]::Far)
-        $statusY = $Y + $H - 46
+        Draw-Text $Graphics $row.Label ($X + 18) ($Y + 86) 110 28 $fontBody $soft
+        Draw-Text $Graphics (Get-SafeText $row.ResetText 18) ($X + 140) ($Y + 86) ($W - 158) 28 $fontReset $muted ([System.Drawing.StringAlignment]::Far)
+        $valueFont = if ($null -eq $row.RemainingNumber -and $row.Label -eq '余额') { $fontRowValue } else { $fontValue }
+        Draw-Text $Graphics $row.Remaining ($X + 18) ($Y + 110) ($W - 36) 54 $valueFont (Get-RemainingColor $row.RemainingNumber)
         $progress = Get-PercentNumber $row.RemainingNumber
         if ($null -ne $progress) {
-            $track = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(44, 255, 255, 255))
-            $Graphics.FillRectangle($track, ($X + 16), ($Y + 160), ($W - 32), 8)
-            $track.Dispose()
-            $fill = New-Object System.Drawing.SolidBrush((Get-RemainingColor $progress))
-            $fillWidth = [Math]::Max(2, [int](($W - 32) * $progress / 100))
-            $Graphics.FillRectangle($fill, ($X + 16), ($Y + 160), $fillWidth, 8)
-            $fill.Dispose()
+            Draw-CapsuleProgressBar $Graphics ($X + 18) ($Y + 168) ($W - 36) 9 $progress
+        }
+        else {
+            Draw-CapsuleProgressBar $Graphics ($X + 18) ($Y + 168) ($W - 36) 6 $null
         }
     }
 
-    $status = Get-SafeText $model.Status 32
-    $ctaColor = if (-not [string]::IsNullOrWhiteSpace([string]$model.Cta)) { [System.Drawing.Color]::FromArgb(112, 191, 255) } else { $statusColor }
-    Draw-Text $Graphics $status ($X + 16) $statusY ($W - 32) 32 $fontMeta $ctaColor
+    # Subtle glass footer divider & status
+    $footerLineY = $Y + $H - 42
+    $footPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(22, 255, 255, 255), 1.0)
+    $Graphics.DrawLine($footPen, ($X + 18), $footerLineY, ($X + $W - 18), $footerLineY)
+    $footPen.Dispose()
+
+    $statusY = $Y + $H - 35
+    $status = Get-SafeText $model.Status 38
+    $ctaColor = if (-not [string]::IsNullOrWhiteSpace([string]$model.Cta)) { [System.Drawing.Color]::FromArgb(125, 211, 252) } else { $statusColor }
+    Draw-Text $Graphics $status ($X + 18) $statusY ($W - 36) 26 $fontMeta $ctaColor
 
     $fontTitle.Dispose()
     $fontBody.Dispose()
     $fontRowValue.Dispose()
     $fontValue.Dispose()
+    $fontBadge.Dispose()
     $fontMeta.Dispose()
     $fontReset.Dispose()
     $fontButton.Dispose()
@@ -1353,39 +1685,45 @@ function Draw-Minimized {
     $W = $Form.ClientSize.Width
     $H = $Form.ClientSize.Height
     $accent = $Cards[0].Accent
-    $path = New-PanelPath $W $H 16 @()
-    $brush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(236, 22, 28, 38))
-    $pen = New-Object System.Drawing.Pen((Get-AccentColor $accent 150), 1)
+    $path = New-GlassRectPath 0 0 $W $H 16.0
+    $rect = New-Object System.Drawing.RectangleF(0, 0, $W, $H)
+    $brush = New-Object System.Drawing.Drawing2D.LinearGradientBrush(
+        $rect,
+        [System.Drawing.Color]::FromArgb(246, 22, 30, 46),
+        [System.Drawing.Color]::FromArgb(250, 12, 17, 28),
+        [System.Drawing.Drawing2D.LinearGradientMode]::Vertical
+    )
+    $pen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(62, 255, 255, 255), 1.0)
     $Graphics.FillPath($brush, $path)
     $Graphics.DrawPath($pen, $path)
     $brush.Dispose()
     $pen.Dispose()
     $path.Dispose()
 
-    $fontTitle = New-HostFont 'Microsoft YaHei UI' 22 ([System.Drawing.FontStyle]::Bold)
-    $fontBody = New-HostFont 'Microsoft YaHei UI' 20
-    $fontButton = New-HostFont 'Segoe UI' 24
-    $titleColor = [System.Drawing.Color]::FromArgb(245, 247, 250)
-    $soft = [System.Drawing.Color]::FromArgb(205, 214, 224)
-    $buttonColor = [System.Drawing.Color]::FromArgb(190, 200, 212)
+    $fontTitle = New-HostFont 'Segoe UI Semibold' 20 ([System.Drawing.FontStyle]::Bold)
+    $fontBody = New-HostFont 'Segoe UI Semibold' 20 ([System.Drawing.FontStyle]::Bold)
+    $fontButton = New-HostFont 'Segoe UI' 20
+    $titleColor = [System.Drawing.Color]::FromArgb(248, 250, 252)
+    $soft = [System.Drawing.Color]::FromArgb(190, 245, 220)
 
     if ($Cards.Count -gt 1) {
-        Draw-Text $Graphics ('额度融合 · ' + $Cards.Count) 16 8 ($W - 150) 36 $fontTitle $titleColor
+        Draw-Text $Graphics ('QuotaDock · ' + $Cards.Count) 16 8 ($W - 150) 36 $fontTitle $titleColor
     }
     else {
-        Draw-BrandMark $Graphics $Cards[0].Provider 12 11 28 $accent
-        Draw-Text $Graphics $Cards[0].Title 48 8 ($W - 154) 36 $fontTitle $titleColor
+        Draw-BrandMark $Graphics $Cards[0].Provider 10 9 32 $accent
+        Draw-Text $Graphics $Cards[0].Title 50 8 ($W - 158) 36 $fontTitle $titleColor
     }
-    Draw-Text $Graphics '–' ($W - 82) 9 32 34 $fontButton $buttonColor ([System.Drawing.StringAlignment]::Center)
-    Draw-Text $Graphics '×' ($W - 42) 9 32 34 $fontButton $buttonColor ([System.Drawing.StringAlignment]::Center)
+    Draw-GlassControlBtn $Graphics ($W - 78) 11 28 28 '–' $fontButton $false
+    Draw-GlassControlBtn $Graphics ($W - 42) 11 28 28 '×' $fontButton $true
 
     if ($Cards.Count -eq 1) {
         $rows = @($Cards[0].Model.Rows)
         $value = if ($rows.Count -gt 0) { $rows[0].Remaining } else { '--' }
-        Draw-Text $Graphics $value ($W - 132) 10 100 32 $fontBody $soft ([System.Drawing.StringAlignment]::Far)
+        $num = if ($rows.Count -gt 0) { $rows[0].RemainingNumber } else { $null }
+        Draw-Text $Graphics $value ($W - 144) 10 58 32 $fontBody (Get-RemainingColor $num) ([System.Drawing.StringAlignment]::Far)
     }
     else {
-        Draw-Text $Graphics (($Cards.Count.ToString()) + ' 个窗口') ($W - 132) 10 100 32 $fontBody $soft ([System.Drawing.StringAlignment]::Far)
+        Draw-Text $Graphics (($Cards.Count.ToString()) + ' 卡片') ($W - 152) 10 66 32 $fontBody $soft ([System.Drawing.StringAlignment]::Far)
     }
 
     $fontTitle.Dispose()
@@ -1545,9 +1883,15 @@ function Draw-Window {
         return
     }
 
-    $outerPath = New-PanelPath $W $H 24 @()
-    $outerBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(235, 12, 17, 27))
-    $outerPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(118, 255, 255, 255), 1)
+    $outerPath = New-GlassRectPath 0 0 $W $H 24.0
+    $outerRect = New-Object System.Drawing.RectangleF(0, 0, $W, $H)
+    $outerBrush = New-Object System.Drawing.Drawing2D.LinearGradientBrush(
+        $outerRect,
+        [System.Drawing.Color]::FromArgb(246, 13, 18, 30),
+        [System.Drawing.Color]::FromArgb(250, 8, 12, 20),
+        [System.Drawing.Drawing2D.LinearGradientMode]::Vertical
+    )
+    $outerPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(62, 255, 255, 255), 1.0)
     $Graphics.FillPath($outerBrush, $outerPath)
     $Graphics.DrawPath($outerPen, $outerPath)
     $outerBrush.Dispose()
@@ -1566,18 +1910,28 @@ function Draw-Window {
         $metrics = Get-FusionMetrics
         $strip = $metrics.Strip
         $accent = $cards[0].Accent
-        $fontTitle = New-HostFont 'Segoe UI Semibold' 28 ([System.Drawing.FontStyle]::Bold)
-        $fontMeta = New-HostFont 'Microsoft YaHei UI' 22
-        $fontButton = New-HostFont 'Segoe UI' 26
-        $titleColor = [System.Drawing.Color]::FromArgb(245, 247, 250)
-        $buttonColor = [System.Drawing.Color]::FromArgb(190, 200, 212)
-        $stripBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(198, 16, 22, 34))
+        $fontTitle = New-HostFont 'Segoe UI Semibold' 24 ([System.Drawing.FontStyle]::Bold)
+        $fontMeta = New-HostFont 'Microsoft YaHei UI' 18
+        $fontButton = New-HostFont 'Segoe UI' 20
+        $titleColor = [System.Drawing.Color]::FromArgb(248, 250, 252)
+        $stripState = $Graphics.Save()
+        $stripClip = New-GlassRectPath 1 1 ($W - 2) ($H - 2) 23.0
+        $Graphics.SetClip($stripClip)
+        $stripBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(14, 255, 255, 255))
         $Graphics.FillRectangle($stripBrush, 0, 0, $W, $strip)
         $stripBrush.Dispose()
-        Draw-Text $Graphics ('额度融合 · ' + $cards.Count) 20 8 220 40 $fontTitle $titleColor
-        Draw-Text $Graphics '拖卡片排序' ($W - 236) 11 142 32 $fontMeta ([System.Drawing.Color]::FromArgb(143, 162, 183)) ([System.Drawing.StringAlignment]::Far)
-        Draw-Text $Graphics '–' ($W - 82) 10 32 34 $fontButton $buttonColor ([System.Drawing.StringAlignment]::Center)
-        Draw-Text $Graphics '×' ($W - 42) 10 32 34 $fontButton $buttonColor ([System.Drawing.StringAlignment]::Center)
+        $stripClip.Dispose()
+        $Graphics.Restore($stripState)
+        $stripPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(26, 255, 255, 255), 1.0)
+        $Graphics.DrawLine($stripPen, 16, $strip, ($W - 16), $strip)
+        $stripPen.Dispose()
+        $dotBrush = New-Object System.Drawing.SolidBrush((Get-AccentColor $accent 240))
+        $Graphics.FillEllipse($dotBrush, 22, 23, 10, 10)
+        $dotBrush.Dispose()
+        Draw-Text $Graphics ('QuotaDock · ' + $cards.Count + ' 张卡片') 40 10 260 36 $fontTitle $titleColor
+        Draw-Text $Graphics '拖卡片排序 · 拖出拆分' ($W - 300) 13 206 30 $fontMeta ([System.Drawing.Color]::FromArgb(148, 163, 184)) ([System.Drawing.StringAlignment]::Far)
+        Draw-GlassControlBtn $Graphics ($W - 78) 14 28 28 '–' $fontButton $false
+        Draw-GlassControlBtn $Graphics ($W - 42) 14 28 28 '×' $fontButton $true
         foreach ($region in (Get-CardRegions $Form)) {
             Draw-Card $Graphics $region.Card $region.X $region.Y $region.W $region.H $region.LeftConnector $region.RightConnector $region.LeftVariant $region.RightVariant $true
         }

@@ -1,0 +1,45 @@
+{
+  "title": "Antigravity",
+  "badge": "Pro · 本地同步",
+  "status": "已同步 12:00:00",
+  "updatedAt": "2026-01-01T04:00:00Z",
+  "lastSuccessAt": "2026-01-01T04:00:00Z",
+  "lastAttemptAt": "2026-01-01T04:00:00Z",
+  "syncStatus": "success",
+  "lastError": null,
+  "source": "antigravity-local-hub",
+  "windows": [
+    {
+      "group": "Gemini Models",
+      "kind": "5h",
+      "label": "5 小时",
+      "remainingPercent": 82,
+      "resetAt": "2026-01-01T08:00:00Z",
+      "resetText": "约 4小时后重置"
+    },
+    {
+      "group": "Gemini Models",
+      "kind": "weekly",
+      "label": "周额度",
+      "remainingPercent": 74,
+      "resetAt": "2026-01-07T04:00:00Z",
+      "resetText": "约 6天后重置"
+    },
+    {
+      "group": "Other Models",
+      "kind": "5h",
+      "label": "5 小时",
+      "remainingPercent": 100,
+      "resetAt": null,
+      "resetText": "满额"
+    },
+    {
+      "group": "Other Models",
+      "kind": "weekly",
+      "label": "周额度",
+      "remainingPercent": 91,
+      "resetAt": "2026-01-07T04:00:00Z",
+      "resetText": "约 6天后重置"
+    }
+  ]
+}

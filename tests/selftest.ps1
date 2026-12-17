@@ -1,4 +1,4 @@
-﻿$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $versionText = (Get-Content -LiteralPath (Join-Path $root 'VERSION') -Raw -Encoding UTF8).Trim()
 $localPackagePath = Join-Path $root ('dist\QuotaDock-v' + $versionText + '.zip')
@@ -39,6 +39,9 @@ function Invoke-QuotaDockSelfTest {
 }
 
 Invoke-QuotaDockSelfTest 'quota_center.ps1' @('-SelfTest')
+Invoke-QuotaDockSelfTest 'tests/data_contract_smoke.ps1' @()
+Invoke-QuotaDockSelfTest 'tests/history_budget_smoke.ps1' @()
+Invoke-QuotaDockSelfTest 'tests/host_data_smoke.ps1' @()
 Invoke-QuotaDockSelfTest 'quota_fusion_host.ps1' @('-SelfTest')
 Invoke-QuotaDockSelfTest 'codex_quota_sync.ps1' @('-SelfTest')
 Invoke-QuotaDockSelfTest 'opencode_go_background_sync.ps1' @('-SelfTest')
