@@ -1,3 +1,7 @@
+<p align="right">
+  <strong>简体中文</strong> · <a href="./README.en.md">English</a> · <a href="./llms.txt">llms.txt (For Agents)</a> · <a href="https://bigq749.github.io/#quotadock">官网展示</a>
+</p>
+
 <p align="center">
   <img src="./assets/readme/hero.png" width="100%" alt="QuotaDock：Obsidian Glass 深空微光玻璃风桌面 AI 额度浮窗，支持 Antigravity、Codex、OpenCode Go、Grok、Muse、Claude 与自定义平台。">
 </p>
@@ -41,15 +45,20 @@ QuotaDock is a local-first Obsidian Glass desktop quota dashboard and floating o
 
 ## 下载
 
-**首选（Windows 安装器，当前稳定版）：**
+**首选（Windows 安装器，最新稳定版 `v0.3.0`）：**
 
-[⬇️ 下载 QuotaDock-Setup-0.2.6.exe](https://github.com/BigQ749/quotadock/releases/latest/download/QuotaDock-Setup-0.2.6.exe)
+[⬇️ 下载 QuotaDock-Setup-0.3.0.exe](https://github.com/BigQ749/quotadock/releases/latest/download/QuotaDock-Setup-0.3.0.exe)
 
 次要选项：
 
-- 便携 / 应用内更新包：[QuotaDock-v0.2.6.zip](https://github.com/BigQ749/quotadock/releases/latest/download/QuotaDock-v0.2.6.zip)
-- macOS 预览（Apple Silicon）：[QuotaDock-macOS-v0.2.6.zip](https://github.com/BigQ749/quotadock/releases/latest/download/QuotaDock-macOS-v0.2.6.zip)
+- 便携 / 应用内更新包：[QuotaDock-v0.3.0.zip](https://github.com/BigQ749/quotadock/releases/latest/download/QuotaDock-v0.3.0.zip)
+- macOS 预览（Apple Silicon）：[QuotaDock-macOS-v0.3.0.zip](https://github.com/BigQ749/quotadock/releases/latest/download/QuotaDock-macOS-v0.3.0.zip)
 - 校验：同版本 [SHA256SUMS.txt](https://github.com/BigQ749/quotadock/releases/latest) · 选择说明见 [docs/download.md](docs/download.md)
+
+> **⚡ 一分钟速览（给开发者与 AI Agent）**
+> - **适用场景**：Windows 10/11 / macOS 13+ 桌面实时监控 **Antigravity**（Gemini / Other 双分组）、**Codex**、**Grok**、**DeepSeek**、**OpenCode Go**、**Claude**、**Muse** 与自定义平台剩余额度。
+> - **隐私与安全**：100% 本地优先、零遥测、无云端中转；凭据仅使用当前 Windows 用户 DPAPI 加密存放在本机 `%LOCALAPPDATA%\QuotaDock`。
+> - **机器可读索引**：AI Agent 可直接读取 [`llms.txt`](llms.txt) 获取完整架构、下载链接与数据契约。
 
 > **注意**
 > - Windows **未代码签名**时，SmartScreen /「未知发布者」拦截属预期；**只有购买并配置 OV/EV 代码签名证书才能真正消除**。请核对 SHA-256 后选择「仍要运行」/「更多信息」。详见 [docs/download.md](docs/download.md)。
@@ -60,10 +69,10 @@ QuotaDock is a local-first Obsidian Glass desktop quota dashboard and floating o
 
 | 设备 | 下载 | 状态 |
 |---|---|---|
-| Windows 10/11 x64 | `QuotaDock-Setup-0.2.6.exe` | ✅ 主要验证目标 |
+| Windows 10/11 x64 | `QuotaDock-Setup-0.3.0.exe` | ✅ 主要验证目标 |
 | Windows 10/11 x86 | 同一安装包 | ✅ Inno Setup x86 兼容模式；Windows PowerShell 5.1+（推荐 7+） |
 | Windows ARM64 | 暂无原生包 | ⚠️ 未作为发行版承诺；不要把 x64 安装包称为 ARM 原生版 |
-| macOS 13+ Apple Silicon (arm64) | `QuotaDock-macOS-v0.2.6.zip` | 🧪 原生 SwiftUI 菜单栏/浮动面板预览版；读取本地 `providers.json` |
+| macOS 13+ Apple Silicon (arm64) | `QuotaDock-macOS-v0.3.0.zip` | 🧪 原生 SwiftUI 菜单栏/浮动面板预览版；读取本地 `providers.json` |
 | macOS Intel (x86_64) | 暂无已验证包 | ⚠️ Intel 构建尚未完成真实 CI 构建，不把 Apple Silicon 包称为通用包 |
 | Linux | 暂不提供 | 🧭 当前没有 Linux UI 宿主与发行版 |
 
@@ -85,7 +94,7 @@ macOS ZIP 解压后将 `QuotaDock.app` 拖到“应用程序”文件夹即可�
 
 ## 安装
 
-1. 使用上方深链下载 `QuotaDock-Setup-0.2.6.exe`，或打开 [Releases](https://github.com/BigQ749/quotadock/releases/latest)。
+1. 使用上方深链下载 `QuotaDock-Setup-0.3.0.exe`，或打开 [Releases](https://github.com/BigQ749/quotadock/releases/latest)。
 2. 同时下载同版本 `SHA256SUMS.txt` 并校验；**不要**下载 Source code 压缩包当作安装程序。
 3. 若 SmartScreen 提示未知发布者：未签名预期行为（消除需代码签名证书）；核对哈希后点「更多信息」→「仍要运行」。
 4. 运行安装器，按向导选择目录、阅读 MIT 许可证、快捷方式与开机启动。
